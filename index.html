@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gopawan Wedding Showroom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .carousel-container { scrollbar-width: none; }
+        .carousel-container::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <!-- Header -->
+    <header class="sticky top-0 bg-white z-50 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-serif font-bold tracking-tight text-pink-900">GOPAWAN</h1>
+        <div class="space-x-4">
+            <a href="https://instagram.com/gopawango" class="text-xl text-gray-700 hover:text-pink-600"><i class="fab fa-instagram"></i></a>
+            <a href="https://youtube.com/@gopawango" class="text-xl text-gray-700 hover:text-red-600"><i class="fab fa-youtube"></i></a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Filters -->
+        <div class="flex gap-4 mb-8 overflow-x-auto pb-2">
+            <button onclick="filter('All')" class="px-6 py-2 bg-gray-100 rounded-full hover:bg-pink-100">All</button>
+            <button onclick="filter('Men')" class="px-6 py-2 bg-gray-100 rounded-full hover:bg-pink-100">Men</button>
+            <button onclick="filter('Women')" class="px-6 py-2 bg-gray-100 rounded-full hover:bg-pink-100">Women</button>
+            <button onclick="filter('Kids')" class="px-6 py-2 bg-gray-100 rounded-full hover:bg-pink-100">Kids</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+    </main>
+
+    <!-- Buy Modal -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-[100]">
+        <div class="bg-white p-8 rounded-2xl w-full max-w-lg shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Place Your Order</h2>
+            <form id="orderForm" class="space-y-4">
+                <input type="text" id="name" placeholder="Full Name" class="w-full border-b p-2 outline-none" required>
+                <input type="text" id="address" placeholder="Delivery Address" class="w-full border-b p-2 outline-none" required>
+                <input type="text" id="quality" placeholder="Quality/Size Details" class="w-full border-b p-2 outline-none" required>
+                <input type="tel" id="phone" placeholder="Phone Number" class="w-full border-b p-2 outline-none" required>
+                <button type="submit" class="w-full bg-pink-900 text-white py-3 rounded-lg font-bold uppercase mt-4">Confirm Order</button>
+                <button type="button" onclick="document.getElementById('modal').classList.add('hidden')" class="w-full py-2 text-gray-500">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const products = Array.from({length: 10}, (_, i) => ({
+            id: i + 1,
+            name: ["Sherwani", "Lehenga", "Anarkali", "Kurta", "Gown", "Suit", "Saree", "Kids Ethnic", "Blazer", "Tuxedo"][i],
+            category: ["Men", "Women", "Women", "Men", "Women", "Men", "Women", "Kids", "Men", "Men"][i],
+            size: "S, M, L, XL",
+            color: "Gold/Maroon",
+            images: Array(5).fill("https://images.unsplash.com/photo-1594552072238-b8a32439cf70?auto=format&fit=crop&w=400&q=80")
+        }));
+
+        function render(cat = 'All') {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.filter(p => cat === 'All' || p.category === cat).map(p => `
+                <div class="group">
+                    <div class="relative overflow-hidden rounded-xl h-80 bg-gray-100">
+                        <div class="flex h-full w-full overflow-x-auto snap-x carousel-container">
+                            ${p.images.map(img => `<img src="${img}" class="min-w-full h-full object-cover snap-center">`).join('')}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="font-bold text-lg">${p.name}</h3>
+                        <p class="text-sm text-gray-500">Size: ${p.size} | Color: ${p.color}</p>
+                        <button onclick="buy('${p.name}')" class="w-full mt-3 border border-pink-900 text-pink-900 py-2 hover:bg-pink-900 hover:text-white transition">Buy Now</button>
+                        <button onclick="share('${p.name}')" class="w-full mt-2 text-sm text-gray-400">Share Product</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function buy(name) {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            document.getElementById('orderForm').onsubmit = (e) => {
+                e.preventDefault();
+                const text = `Order Request:%0AName: ${document.getElementById('name').value}%0AAddress: ${document.getElementById('address').value}%0AProduct: ${name}%0AQuality: ${document.getElementById('quality').value}%0APhone: ${document.getElementById('phone').value}`;
+                window.location.href = `https://wa.me/9305725343?text=${text}`;
+            };
+        }
+
+        function share(name) {
+            const shareData = { title: name, text: "Check out this beautiful dress from Gopawan!", url: window.location.href };
+            if (navigator.share) navigator.share(shareData);
+            else alert("Copy this link to share: " + window.location.href);
+        }
+
+        function filter(cat) { render(cat); }
+        render();
+    </script>
+</body>
+</html>
